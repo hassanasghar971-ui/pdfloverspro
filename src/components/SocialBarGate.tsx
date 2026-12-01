@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 import { adsAllowed, CONSENT_CHANGED_EVENT } from '@/lib/consent';
 import { GATED_SCRIPTS, injectScript, removeScript } from '@/lib/ads';
 
@@ -38,28 +38,12 @@ export default function SocialBarGate() {
         injectScript(script.id, script.src);
         loaded = true;
       };
-      if ('requestIdleCallback' in window) {
+
+      if (typeof window.requestIdleCallback === 'function') {
         window.requestIdleCallback(load, { timeout: 2000 });
       } else {
         window.setTimeout(load, 0);
       }
-      if (ADSENSE_SCRIPT_URL && !document.getElementById(ADSENSE_SCRIPT_ID)) {
-        const script = injectScript(ADSENSE_SCRIPT_ID, ADSENSE_SCRIPT_URL);
-        script?.setAttribute('crossorigin', 'anonymous');
-      }
-    };
-
-    const tryLoadAdsterraSocial = () => {
-      if (!adsAllowed() || loaded || pending || interactions < 2) return;
-      pending = true;
-      runWhenIdle(() => {
-        pending = false;
-        if (!adsAllowed() || loaded) return;
-        const script = GATED_SCRIPTS[0];
-        if (!script) return;
-        injectScript(script.id, script.src);
-        loaded = true;
-      });
     };
 
     const onInteraction = () => {
