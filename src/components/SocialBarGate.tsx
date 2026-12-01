@@ -42,10 +42,10 @@ export default function SocialBarGate() {
         loaded = true;
       };
 
-      if ('requestIdleCallback' in window) {
+      if (typeof window.requestIdleCallback === 'function') {
         window.requestIdleCallback(load, { timeout: 2000 });
       } else {
-        globalThis.setTimeout(load, 0);
+        window.setTimeout(load, 0);
       }
     };
 
